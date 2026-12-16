@@ -1,393 +1,343 @@
-<p align="center">
-  <a href="https://strix.ai/">
-    <img src="https://github.com/usestrix/.github/raw/main/imgs/cover.png" alt="Strix Banner" width="100%">
-  </a>
-</p>
+# vyuh-strix
 
-<div align="center">
+Run [Strix](https://github.com/usestrix/strix), the open-source AI penetration-testing agent, on your **Claude Pro/Max plan through Claude Code**, with no API key.
 
-# Strix
+Upstream Strix needs `STRIX_LLM` + `LLM_API_KEY` and makes the model calls itself. vyuh-strix adds a `strix-claude` command. It keeps all of Strix (Docker sandbox, Caido proxy, tools, skills, prompts, multi-agent graph, reports) and uses the official **Claude Code** CLI, signed in with your own Claude account, as the model. Strix's tools reach Claude Code through a local MCP server.
 
-### The open-source AI pentesting tool. Autonomous AI hackers that find and fix your app’s vulnerabilities.
+The plain `strix` command is unchanged and still works with an API key.
 
-<br/>
-
-
-<a href="https://docs.strix.ai"><img src="https://img.shields.io/badge/Docs-docs.strix.ai-2b9246?style=for-the-badge&logo=gitbook&logoColor=white" alt="Docs"></a>
-<a href="https://strix.ai"><img src="https://img.shields.io/badge/Website-strix.ai-f0f0f0?style=for-the-badge&logoColor=000000" alt="Website"></a>
-[![](https://dcbadge.limes.pink/api/server/strix-ai)](https://discord.gg/strix-ai)
-
-<a href="https://app.strix.ai?utm_source=github&utm_medium=readme&utm_content=badge_cloud"><img src="https://img.shields.io/badge/Strix%20Cloud-app.strix.ai-2b9246?style=for-the-badge&logoColor=white" alt="Strix Cloud"></a>
-<a href="https://strix.ai/demo?utm_source=github&utm_medium=readme&utm_content=badge_demo"><img src="https://img.shields.io/badge/Try%20Strix%20Enterprise-555555?style=for-the-badge&logoColor=white" alt="Try Strix Enterprise"></a>
-
-<a href="https://github.com/usestrix/strix"><img src="https://img.shields.io/github/stars/usestrix/strix?style=flat-square" alt="GitHub Stars"></a>
-<a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-3b82f6?style=flat-square" alt="License"></a>
-<a href="https://pypi.org/project/strix-agent/"><img src="https://img.shields.io/pypi/v/strix-agent?style=flat-square" alt="PyPI Version"></a>
-
-
-<a href="https://discord.gg/strix-ai"><img src="https://github.com/usestrix/.github/raw/main/imgs/Discord.png" height="40" alt="Join Discord"></a>
-<a href="https://x.com/strix_ai"><img src="https://github.com/usestrix/.github/raw/main/imgs/X.png" height="40" alt="Follow on X"></a>
-
-
-<a href="https://trendshift.io/repositories/15362?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-15362" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/15362/weekly" alt="usestrix%2Fstrix | Trendshift" width="250" height="55"/></a>
-<a href="https://trendshift.io/repositories/15362" target="_blank"><img src="https://trendshift.io/api/badge/repositories/15362" alt="usestrix/strix | Trendshift" width="250" height="55"/></a>
-
-</div>
-
-
-> [!TIP]
-> **New!** Strix integrates seamlessly with GitHub Actions and CI/CD pipelines. Automatically scan for vulnerabilities on every pull request and block insecure code before it reaches production - [Get started with no setup required](https://app.strix.ai?utm_source=github&utm_medium=readme&utm_content=tip_ci).
+> vyuh-strix is an unofficial fork of [usestrix/strix](https://github.com/usestrix/strix), licensed under Apache-2.0. It is not affiliated with Strix or Anthropic. The upstream README is kept as [README.upstream.md](README.upstream.md).
 
 ---
 
+## Contents
 
-## Strix Overview
-
-Strix are autonomous AI penetration testing agents that act just like real hackers - they run your code dynamically, find vulnerabilities, and validate them through actual proofs-of-concept. Built for developers and security teams who need fast, accurate security testing without the overhead of manual pentesting or the false positives of static analysis tools.
-
-**Key Capabilities:**
-
-- **Full pentesting toolkit** - reconnaissance, exploitation, and validation out of the box
-- **Multi-agent orchestration** - teams of AI pentesters that collaborate and scale
-- **Real exploit validation** - working PoCs, not false positives like legacy vulnerability scanners
-- **Developer‑first CLI** - actionable findings with remediation guidance
-- **Auto‑fix & reporting** - generate patches and compliance-ready pentest reports
-
-
-<br>
-
-
-<div align="center">
-  <a href="https://strix.ai">
-    <img src=".github/screenshot.png" alt="Strix Demo" width="1000" style="border-radius: 16px;">
-  </a>
-</div>
-
-
-## Use Cases
-
-- **Application Security Testing** - Detect and validate critical vulnerabilities in your applications
-- **Rapid Penetration Testing** - Get penetration tests done in hours, not weeks, with compliance reports
-- **Bug Bounty Automation** - Automate bug bounty research and generate PoCs for faster reporting
-- **CI/CD Integration** - Run tests in CI/CD to block vulnerabilities before reaching production
-
-## 🚀 Quick Start
-
-**Prerequisites:**
-- Docker (running)
-- An LLM API key from any [supported provider](https://docs.strix.ai/llm-providers/overview) (OpenAI, Anthropic, Google, etc.)
-
-### Installation & First Scan
-
-```bash
-# Install Strix
-curl -sSL https://strix.ai/install | bash
-
-# Configure your AI provider
-export STRIX_LLM="vercel_ai_gateway/zai/glm-5.3"   # Vercel AI Gateway
-# export STRIX_LLM="openrouter/z-ai/glm-5.3"       # OpenRouter
-export LLM_API_KEY="your-api-key"
-
-# Run your first security assessment
-strix --target ./app-directory
-```
-
-> [!NOTE]
-> First run automatically pulls the sandbox Docker image. Results are saved to `strix_runs/<run-name>`
-
-### Updating
-
-```bash
-# Self-update the standalone binary to the latest release
-strix --update
-
-# ...or re-run the installer
-curl -sSL https://strix.ai/install | bash
-```
-
-Installed with pipx, uv, or pip? `strix --update` prints the matching upgrade command instead (`pipx upgrade strix-agent`, `uv tool upgrade strix-agent`, `pip install --upgrade strix-agent`). Strix also shows a notice with the right command when a new version is available.
+- [How it works](#how-it-works)
+- [Requirements](#requirements)
+- [Install (Kali / Debian / Ubuntu)](#install-kali--debian--ubuntu)
+- [Quick start](#quick-start)
+- [Usage](#usage)
+- [Options](#options)
+- [Output](#output)
+- [What is identical to upstream, and what differs](#what-is-identical-to-upstream-and-what-differs)
+- [Limits you should know](#limits-you-should-know)
+- [Troubleshooting (Q&A)](#troubleshooting-qa)
+- [Updating from upstream Strix](#updating-from-upstream-strix)
+- [Development and tests](#development-and-tests)
+- [Changes from upstream](#changes-from-upstream)
+- [License](#license)
 
 ---
 
-## Ways to Run Strix
+## How it works
 
-- **Open Source** - free, runs locally with Docker and your own LLM key. [Quick Start](https://docs.strix.ai/quickstart)
-- **Strix Cloud** - no setup, validated findings, one-click autofix, and PR reviews. [Run a pentest →](https://app.strix.ai?intent=pentest&utm_source=github&utm_medium=readme&utm_content=table_cloud)
-- **Enterprise** - SSO, compliance-ready reports, VPC or self-hosted deployment. [Try Strix Enterprise →](https://strix.ai/demo?utm_source=github&utm_medium=readme&utm_content=table_demo)
+```
+strix-claude ──┬── prepares the run exactly like `strix` (targets, scope, skills, run dir)
+               ├── starts the Strix Docker sandbox (+ Caido proxy)
+               ├── starts a local MCP server: 127.0.0.1:<random port>, per-run bearer token
+               └── launches `claude` (unmodified Claude Code, your login) with:
+                     --system-prompt-file   Strix root system prompt (byte-identical to API mode)
+                     .claude/agents/strix-agent.md   Strix sub-agent system prompt
+                     --mcp-config           the bridge, as the only MCP server
+                     --tools Agent,WebSearch,WebFetch   no host shell, no host file access
+                     --settings             Stop / SubagentStop hooks
+```
+
+- Every command and file edit runs **inside the Strix sandbox** through Strix's own tools: `mcp__strix__exec_command`, `apply_patch`, the proxy tools, reporting, notes, todos, coverage, threat model, skills and agent-graph tools (43–44 tools).
+- **Sub-agents:** `create_agent` registers a child in Strix's agent graph. The parent starts it as a Claude Code sub-agent of type `strix-agent`. `wait_for_agents`, `send_message_to_agent`, `stop_agent`, `view_agent_graph`, completion reports and inherited context all behave as in Strix. Messages are delivered in the next tool result (the "Inbox" section).
+- **Hooks:** they keep each agent working until `finish_scan` (root) or `agent_finish` (sub-agent), the same nudge Strix's own loop gives. In headless mode the launcher also resumes Claude Code if it exits early.
+- **Duplicate check:** Strix's duplicate-report judge, which normally calls the API model, runs as a separate tool-less `claude -p` call.
+- **No credentials in Strix:** Strix never reads, stores or forwards your Claude credentials. Only Claude Code talks to Anthropic.
+
+Why not reuse the Claude login token inside Strix? Anthropic's terms don't allow third-party tools to send requests with Free/Pro/Max credentials, and Anthropic enforces this on the server. Signing in to the unmodified Claude Code CLI yourself is allowed, so the tool is designed around that. See [Claude Code legal and compliance](https://code.claude.com/docs/en/legal-and-compliance).
 
 ---
 
-## ☁️ Strix Cloud
+## Requirements
 
-Try the Strix full-stack penetration testing platform at **[app.strix.ai](https://app.strix.ai?utm_source=github&utm_medium=readme&utm_content=cloud_heading)** - sign up for free, connect your repos and domains, and launch a pentest in minutes.
+| Need | Check |
+|------|-------|
+| Linux (tested target: Kali), x64 or ARM64, 8 GB+ RAM recommended | `uname -m` |
+| Docker, running, usable by your user | `docker ps` |
+| Python 3.12+ | `python3 --version` |
+| [uv](https://docs.astral.sh/uv/) | `uv --version` |
+| Claude Code, signed in with a Pro/Max account | `claude --version` |
+| git | `git --version` |
 
-- **Validated findings with PoCs** - every vulnerability includes a working proof-of-concept exploit and reproduction steps
-- **One-click autofix** - AI-generated security patches as ready-to-merge pull requests
-- **Continuous pentesting** - always-on vulnerability scanning that keeps pace with your deployments
-- **DevSecOps integrations** - GitHub, GitLab, Bitbucket, Slack, Jira, Linear, and CI/CD pipelines
-- **Continuous learning** - AI that builds on past findings, adapts to your codebase, and reduces false positives over time
-
-[**Run a pentest →**](https://app.strix.ai?intent=pentest&utm_source=github&utm_medium=readme&utm_content=cloud_cta)
-
-## 🏢 Enterprise
-
-Get the same Strix experience with enterprise-grade controls: SSO (SAML/OIDC), custom compliance-ready penetration testing reports (SOC 2, ISO 27001, PCI DSS), dedicated support and SLA, custom deployment options (VPC or self-hosted), BYOK model support, and tailored AI pentesting agents optimized for your environment.
-
-[**Try Strix Enterprise →**](https://strix.ai/demo?utm_source=github&utm_medium=readme&utm_content=enterprise_cta)
+The free Claude plan doesn't include Claude Code.
 
 ---
 
-## 🤖 Use Strix from Your Coding Agent
-
-Strix is agent-ready. Give Claude Code, Cursor, Codex, or any [SKILL.md-compatible](https://agentskills.io) agent the ability to run pentests, fix findings, and set up CI scanning:
+## Install (Kali / Debian / Ubuntu)
 
 ```bash
-npx skills add usestrix/strix
+# 1. Docker
+sudo apt update && sudo apt install -y docker.io git curl
+sudo systemctl enable --now docker
+sudo usermod -aG docker "$USER"        # then log out and back in
+docker ps                              # must work without sudo
+
+# 2. uv (Python package manager)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source ~/.bashrc                       # or open a new terminal
+
+# 3. Claude Code (official installer) + sign in with your Claude account
+curl -fsSL https://claude.ai/install.sh | bash
+claude                                 # follow the browser login, then /exit
+claude --version
+
+# 4. vyuh-strix
+git clone https://github.com/banshpalharsh/vyuh-strix.git
+cd vyuh-strix
+uv sync
+uv run strix-claude --help
 ```
 
-This installs nine skills for running pentests, fixing findings, and CI scanning, against code, web apps, APIs, and the OWASP Top 10. Agents can use the local CLI or the managed cloud with the same engine.
+Optional: put the commands on your PATH so you don't need `uv run`:
 
-See [`AGENTS.md`](AGENTS.md) for the quick reference, [docs.strix.ai/llms.txt](https://docs.strix.ai/llms.txt) for the CLI, and [docs.app.strix.ai](https://docs.app.strix.ai) for the API.
+```bash
+uv tool install --editable .
+strix-claude --help
+```
+
+The first scan pulls the Strix sandbox image (`ghcr.io/usestrix/strix-sandbox`, several GB). You can pull it ahead of time with `docker pull ghcr.io/usestrix/strix-sandbox:<tag>`; `strix-claude` prints the exact tag when it pulls.
 
 ---
 
-## ✨ Features
+## Quick start
 
-### Agentic Pentesting Tools
+```bash
+cd vyuh-strix
 
-Strix agents come equipped with a comprehensive offensive security toolkit - the same tools used by professional penetration testers and ethical hackers:
+# Interactive: Claude Code's UI opens as the Strix root agent; you can watch and chat
+uv run strix-claude -t https://your-lab-app.local
 
-- **HTTP Interception Proxy** - Full request/response manipulation and analysis with Caido
-- **Browser Exploitation** - Automated browser for testing XSS, CSRF, clickjacking, and auth bypass flows
-- **Shell & Command Execution** - Interactive terminal for exploit development and post-exploitation
-- **Custom Exploit Runtime** - Python sandbox for writing and validating proof-of-concept exploits
-- **Reconnaissance & OSINT** - Automated attack surface mapping, subdomain enumeration, and fingerprinting
-- **Static & Dynamic Code Analysis** - SAST + DAST capabilities for comprehensive application security testing
-- **Vulnerability Knowledge Base** - Structured findings with CVSS scoring and OWASP classification
+# Headless: progress and findings print to the terminal
+uv run strix-claude -n -t https://your-lab-app.local --scan-mode quick
+```
 
-### Comprehensive Vulnerability Scanner
+On the first run in a new folder, Claude Code may ask you to trust the run folder (`strix_runs/<run>/claude-code`). Accept it.
 
-Strix identifies, validates, and exploits a wide range of security vulnerabilities across the OWASP Top 10 and beyond:
-
-- **Broken Access Control** - IDOR, privilege escalation, auth bypass
-- **Injection Attacks** - SQL injection, NoSQL injection, OS command injection, SSTI
-- **Server-Side Vulnerabilities** - SSRF, XXE, insecure deserialization, RCE
-- **Client-Side Attacks** - XSS (stored/reflected/DOM), prototype pollution, CSRF
-- **Business Logic Flaws** - Race conditions, payment manipulation, workflow bypass
-- **Authentication & Session** - JWT attacks, session fixation, credential stuffing vectors
-- **Infrastructure & Cloud** - Misconfigurations, exposed services, cloud security issues
-- **API Security** - Broken authentication, mass assignment, rate limiting bypass
-
-### Graph of Agents (Multi-Agent Pentesting)
-
-Advanced multi-agent orchestration for comprehensive automated penetration testing:
-
-- **Distributed Pentesting** - Specialized AI agents for recon, exploitation, and post-exploitation
-- **Scalable Security Testing** - Parallel execution across multiple targets for fast, comprehensive coverage
-- **Dynamic Coordination** - Agents share discoveries, chain vulnerabilities, and collaborate like a red team
+Scan only targets you are authorised to test.
 
 ---
 
-## 🖥️ Local Web Viewer
+## Usage
 
-Every scan writes its results to disk as it runs. Bring them up in a local dashboard with a single command:
+`strix-claude` accepts **every `strix` option**. Common ones:
 
 ```bash
-# Open the most recent run
-strix view
+# Black-box web app, with instructions
+uv run strix-claude -t https://staging.example.com \
+  --instruction "Focus on IDOR and auth bypass. Test user: alice / Passw0rd!"
 
-# ...or open a specific run by name
-strix view my-run-name
+# White-box: local source code (mounted into the sandbox)
+uv run strix-claude -t ./my-app
 
-# Expose the viewer on all IPv4 interfaces at a fixed port
-strix view --host 0.0.0.0 --port 8080 --no-open
+# Source + live app together
+uv run strix-claude -t ./my-app -t https://staging.example.com
+
+# GitHub repo
+uv run strix-claude -t https://github.com/org/repo
+
+# Long instructions from a file
+uv run strix-claude -t https://app.example.com --instruction-file ./scope.md
+
+# Preload specialist skills
+uv run strix-claude -t https://api.example.com --skills idor,authentication_jwt,sql_injection
+
+# Scan depth: quick | standard | deep (default deep)
+uv run strix-claude -t https://app.example.com --scan-mode standard
+
+# Headless for CI: exit code 2 when findings match --fail-on
+uv run strix-claude -n -t ./app --scan-mode quick --fail-on high
+
+# Pick models (Claude Code model names or aliases)
+uv run strix-claude -t https://app.example.com --claude-model opus --subagent-model sonnet
+
+# Continue an unfinished run (sandbox recreated; findings/notes/todos/coverage restored)
+uv run strix-claude --resume <run-name>
+uv run strix-claude --resume <run-name> --instruction "Now also test /admin"
+
+# View results in the local web viewer (upstream command)
+uv run strix view <run-name>
 ```
 
-The dashboard shows the findings, a live map of the agent team, and past runs. Nothing leaves your machine, and the UI ships prebuilt. `strix view` binds to `127.0.0.1` and prints a tokened link that grants access to the run, so share it carefully.
+### Interactive vs headless
 
-See the [viewer documentation](https://docs.strix.ai/usage/viewer) for the options and for reaching the viewer from another machine.
+| | Interactive (default) | Headless (`-n`) |
+|---|---|---|
+| UI | Claude Code's terminal UI | Plain progress lines, finding panels |
+| You can chat with the agent | Yes. The agent hands control back by calling `wait_for_user` | No |
+| Early stop | Hook sends the agent back up to 3 times. You can always `/exit` | Hook sends it back up to 8 times, then the launcher resumes the session up to 3 times |
+| Claude Code transcript | Claude Code session (resumable) | Also `strix_runs/<run>/claude-stream.jsonl` |
+
+### Run the bridge and Claude Code separately
+
+```bash
+uv run strix-claude -t https://app.example.com --serve-only
+```
+
+This starts the sandbox and the bridge, then prints the exact `cd`, `export` and `claude ...` commands to run in another terminal on the same machine. Press Ctrl+C in the first terminal to end the run and remove the sandbox.
 
 ---
 
-## Usage Examples
+## Options
 
-### Basic Usage
+Options added by `strix-claude` (everything else comes from `strix`):
+
+| Option | Env var | Default | Meaning |
+|--------|---------|---------|---------|
+| `--claude-bin PATH` | `STRIX_CLAUDE_BIN` | `claude` | Claude Code executable |
+| `--claude-model M` | `STRIX_CLAUDE_MODEL` | Claude Code's default | Root agent model (`opus`, `sonnet`, `haiku` or full name) |
+| `--subagent-model M` | `STRIX_CLAUDE_SUBAGENT_MODEL` | `inherit` | Model for Strix sub-agents |
+| `--dedupe-model M` | `STRIX_CLAUDE_DEDUPE_MODEL` | `sonnet` | Model for Strix's duplicate-report judge (`claude -p`) |
+| `--append-system-prompt` | | off | Append Strix's prompt to Claude Code's own instead of replacing it |
+| `--serve-only` | | off | Start sandbox and bridge, print the `claude` command, wait |
+| `--claude-arg ARG` | | none | Extra argument for `claude`, repeatable, e.g. `--claude-arg=--effort=high` |
+
+Environment set for Claude Code by the launcher (a lower value already in your environment is raised to these minimums):
+
+| Variable | Value | Why |
+|----------|-------|-----|
+| `ENABLE_TOOL_SEARCH` | `false` (unless you set it) | Strix gives the model its full toolset up front |
+| `MCP_TOOL_TIMEOUT` | ≥ 1800000 ms | `wait_for_agents` can block for 5 min |
+| `MAX_MCP_OUTPUT_TOKENS` | ≥ 40000 | Large tool outputs (Strix also bounds and spills them) |
+| `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` | ≥ 4 | Nested Strix sub-agents |
+
+Upstream integrations still work: `EXA_API_KEY` / `PERPLEXITY_API_KEY` enable Strix's own `web_search`, and `~/.strix/mcp-servers.json` or `--mcp-config` connect your own MCP servers. `STRIX_TELEMETRY=0` turns off upstream Strix telemetry.
+
+---
+
+## Output
+
+Same layout as upstream:
+
+```
+strix_runs/<run-name>/
+├── run.json                         # run record, status, targets
+├── vulnerabilities/vuln-0001.md …   # one file per finding
+├── vulnerabilities.csv / vulnerabilities.json
+├── findings.sarif                   # SARIF 2.1.0 for GitHub code scanning
+├── penetration_test_report.md       # written by finish_scan
+├── .state/                          # agents.json, notes, todos, coverage, threat models (resume)
+├── claude_session.json              # Claude Code session id (resume)
+├── claude-stream.jsonl              # headless only: raw Claude Code event stream
+├── claude-bridge.log                # interactive only: bridge log (kept off the terminal)
+└── claude-code/                     # generated Claude Code workspace
+    ├── .claude/agents/strix-agent.md
+    ├── strix-root-system-prompt.md
+    ├── strix-mcp.json               # chmod 600, contains the per-run token
+    └── strix-claude-settings.json   # hooks
+```
+
+---
+
+## What is identical to upstream, and what differs
+
+**Identical:** sandbox image and setup, Caido proxy, all Strix tools and their output bounding, skills, root and sub-agent system prompts (byte-identical, including the SDK sandbox instructions), scope handling, agent graph and statuses, reports, dedupe prompt, run artifacts, `strix view`, resume state, and the `--fail-on` exit codes.
+
+**Different:**
+
+| Area | Upstream (API key) | vyuh-strix (`strix-claude`) |
+|------|-------------------|------------------------------|
+| Model calls | Strix calls the API | Claude Code calls Anthropic with your plan |
+| Agent loop | Strix's own loop | Claude Code's loop, with Strix prompts, tools and hooks |
+| Billing / limits | Per-token, `--max-budget` | Your plan's usage limits. `--max-budget` and cost tracking don't apply |
+| Context management | Strix compaction | Claude Code auto-compaction |
+| Sub-agents | Strix processes | Claude Code sub-agents (`strix-agent`), registered in Strix's graph |
+| Web research | `web_search` (Exa/Perplexity key) | Same with a key; otherwise Claude Code WebSearch/WebFetch |
+| Action approvals | `STRIX_ACTION_APPROVALS` | Claude Code permissions (Strix setting still honoured) |
+| UI | Strix TUI | Claude Code UI (interactive) or progress lines (`-n`) |
+
+---
+
+## Limits you should know
+
+- **Usage limits.** A scan makes many model calls with large prompts (the root prompt alone is about 137k characters). On Pro, a `deep` scan can hit your limit mid-run. Use `--scan-mode quick` or `standard`, and `strix-claude --resume <run>` once the limit resets.
+- **Claude's cyber safeguards.** These apply exactly as they do to the API. Individuals on Pro/Max can apply for the [Cyber Verification Program](https://support.claude.com/en/articles/14604842-cyber-verification-program) Defense Access tier at portal.anthropic.com/programs. Red Team Access (full offensive testing) is for organisations on Enterprise/API plans. Some legitimate requests may still be refused.
+- **Claude Code runs on your host.** Only Agent, WebSearch and WebFetch are enabled in it; all interaction with the target goes through the Strix sandbox.
+- **Not yet field-tested at scale.** The bridge is covered by automated tests with a local sandbox and a real MCP client. Run a quick scan against a lab target first.
+
+---
+
+## Troubleshooting (Q&A)
+
+**Q: `CLAUDE CODE NOT FOUND`.**
+A: Claude Code isn't on PATH. Run `claude --version`. If it's installed elsewhere: `uv run strix-claude --claude-bin /path/to/claude -t ...`.
+
+**Q: Claude Code says I'm not logged in, or hooks are off.**
+A: Run `claude`, sign in with your Pro/Max account, `/exit`, then retry. Claude Code disables hooks when it can't load your account settings.
+
+**Q: Docker errors / `permission denied` on `/var/run/docker.sock`.**
+A: `sudo usermod -aG docker "$USER"`, log out and back in, confirm with `docker ps`.
+
+**Q: The agent stopped and Claude Code is waiting for me.**
+A: Interactive mode hands control back when the agent calls `wait_for_user`, or after 3 early stops. Type `continue` or give it new instructions.
+
+**Q: I hit my usage limit mid-scan.**
+A: `/exit` Claude Code. Later run `uv run strix-claude --resume <run-name>`. Findings, notes, todos, coverage and the agent graph are restored. The sandbox is recreated, so files that only existed inside it are gone.
+
+**Q: Sub-agents fail with "never started".**
+A: The root must start each registered agent with the Agent tool (shown as `Task` in some Claude Code versions). Update Claude Code (`claude update`). Agents not started within 4 minutes are marked failed so the root doesn't wait forever.
+
+**Q: Tool calls time out.**
+A: The launcher raises `MCP_TOOL_TIMEOUT` to at least 30 minutes. If you start `claude` yourself (`--serve-only`), use the `export` lines it prints.
+
+**Q: Where are the logs?**
+A: `strix_runs/<run>/claude-bridge.log` (interactive), `strix_runs/<run>/claude-stream.jsonl` (headless), plus the upstream Strix logs in the run folder.
+
+**Q: Can I still use an API key?**
+A: Yes. `strix` is unchanged: `export STRIX_LLM=... LLM_API_KEY=...`, then `uv run strix -t ...`.
+
+---
+
+## Updating from upstream Strix
 
 ```bash
-# Scan a local codebase
-strix --target ./app-directory
-
-# Security review of a GitHub repository
-strix --target https://github.com/org/repo
-
-# Black-box web application assessment
-strix --target https://your-app.com
+git remote add upstream https://github.com/usestrix/strix.git   # once
+git fetch upstream
+git merge upstream/main
+uv sync
+uv run pytest -q tests/test_claude_bridge.py
 ```
 
-### API Testing (OpenAPI / Swagger / Postman)
+The bridge lives in `strix/claude_bridge/` and uses upstream's own building blocks (agent factory, coordinator, tools, runtime). If upstream changes those, the bridge test fails first.
 
-Point Strix at an API contract and it tests every declared endpoint instead of
-having to discover them by crawling. Pair the spec with the live base URL so the
-agent knows where to send traffic:
+---
+
+## Development and tests
 
 ```bash
-# OpenAPI / Swagger file, Postman export, or a live collection by id
-strix --target ./openapi.yaml --target https://api.your-app.com
-strix --target postman://<collection-uuid> --target https://api.your-app.com
+uv sync
+uv run pytest -q tests/test_claude_bridge.py   # bridge end-to-end over real MCP (no Docker, no LLM)
+uv run ruff check strix && uv run mypy strix/claude_bridge
+make check-all                                  # full upstream checks
 ```
 
+| File | Role |
+|------|------|
+| `strix/claude_bridge/launcher.py` | `strix-claude` CLI: run prep, Claude Code files, process handling |
+| `strix/claude_bridge/scan.py` | Sandbox, coordinator, exact prompts, tool execution per agent, mailbox |
+| `strix/claude_bridge/server.py` | Localhost MCP server (Streamable HTTP) and hook endpoints |
+| `strix/claude_bridge/hook.py` | Claude Code Stop / SubagentStop hook |
+| `strix/claude_bridge/prompts.py` | Harness notes appended to Strix's prompts |
+| `strix/claude_bridge/claude_judge.py` | Duplicate-report judge via `claude -p` |
+| `strix/claude_bridge/transcripts.py` | Inherited context from Claude Code transcripts |
 
-### Advanced Testing Scenarios
+---
 
-```bash
-# Grey-box authenticated testing
-strix --target https://your-app.com --instruction "Perform authenticated testing using credentials: user:pass"
+## Changes from upstream
 
-# Multi-target testing (source code + deployed app)
-strix -t https://github.com/org/app -t https://your-app.com
+- Added `strix/claude_bridge/` and the `strix-claude` entry point.
+- Added `tests/test_claude_bridge.py` and `docs/llm-providers/claude-code.mdx`.
+- `pyproject.toml`: new script, explicit `mcp`, `starlette` and `uvicorn` dependencies (already pulled in transitively), lint exceptions for the bridge's lazy imports. `uv.lock` updated.
+- This README. The upstream README is kept as `README.upstream.md`.
 
-# Targets from a file, one target per non-empty, non-comment line
-strix --target-list ./targets.txt
-```
+No existing Strix behaviour was changed.
 
-See the [CLI reference](https://docs.strix.ai/usage/cli) for every option, including scan modes, diff scope, instruction files, and budgets.
+---
 
-### Headless Mode
+## License
 
-Run Strix programmatically without interactive UI using the `-n/--non-interactive` flag - perfect for servers and automated jobs. The CLI prints real-time vulnerability findings and the final report before exiting. Exits with non-zero code when vulnerabilities are found.
-
-```bash
-strix -n --target https://your-app.com
-```
-
-### CI/CD (GitHub Actions)
-
-Strix can be added to your pipeline to run a security test on pull requests with a lightweight GitHub Actions workflow:
-
-```yaml
-name: strix-penetration-test
-
-on:
-  pull_request:
-
-jobs:
-  security-scan:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-
-      - name: Install Strix
-        run: curl -sSL https://strix.ai/install | bash
-
-      - name: Run Strix
-        env:
-          STRIX_LLM: ${{ secrets.STRIX_LLM }}
-          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-
-        run: strix -n -t ./ --scan-mode quick
-```
-
-> [!TIP]
-> In CI pull request runs, Strix automatically scopes quick reviews to changed files, which is why the
-> checkout above fetches full history. See the
-> [CI/CD documentation](https://docs.strix.ai/integrations/github-actions) for the details.
-
-### Configuration
-
-```bash
-export STRIX_LLM="vercel_ai_gateway/zai/glm-5.3"   # Vercel AI Gateway
-# export STRIX_LLM="openrouter/z-ai/glm-5.3"       # OpenRouter
-export LLM_API_KEY="your-api-key"
-
-# Optional
-export LLM_API_BASE="your-api-base-url"  # if using a local model, e.g. Ollama, LMStudio
-```
-
-> [!NOTE]
-> Strix automatically saves your configuration to `~/.strix/cli-config.json`, so you don't have to re-enter it on every run.
-> See the [configuration reference](https://docs.strix.ai/advanced/configuration) for every environment variable.
-
-#### Sign in with a ChatGPT subscription
-
-Instead of a metered API key, you can run Strix on your ChatGPT Plus/Pro subscription:
-
-```bash
-strix auth login chatgpt             # sign in with your ChatGPT account
-export STRIX_LLM="chatgpt/gpt-5.4"   # chatgpt/<model> runs on the subscription
-strix auth status                    # show the active sign-in, or logout to forget it
-```
-
-#### Use the managed platform: `strix cloud`
-
-Run scans on [app.strix.ai](https://app.strix.ai) from the terminal, without Docker or an LLM key:
-
-```bash
-strix cloud login                                  # browser sign-in, one credential per install
-strix cloud scans start --source . --yes --wait    # scan local code, approving the upload
-strix cloud scans start --engagement-type live_test --domain-ids <uuid> --wait
-strix cloud vulns list --severity critical
-```
-
-Every [REST API](https://docs.app.strix.ai) operation has a matching `strix cloud <resource> <verb>` command. Run `strix cloud` to list the resources, and add `help` to a resource to list its verbs. Output is JSON when stdout is not a terminal or when you pass `--json`. Binary downloads are the exception: redirect the raw bytes, or combine `--output FILE --json` for download metadata.
-
-See the [cloud CLI documentation](https://docs.strix.ai/cloud/cli) for scopes, workspaces, billing, and source-upload options.
-
-#### Connect your own MCP servers
-
-Strix can connect to Model Context Protocol (MCP) servers you list and expose their tools to the agent during a run. Create `~/.strix/mcp-servers.json` with a JSON list of local `stdio` servers or remote `http` servers:
-
-```json
-[
-  {
-    "name": "github",
-    "transport": "http",
-    "url": "https://api.githubcopilot.com/mcp/",
-    "auth": { "kind": "bearer", "token": "your-token" },
-    "allowed_tools": ["list_issues"]
-  }
-]
-```
-
-Each server's tools are namespaced by `name`, for example `github_list_issues`. See the [MCP documentation](https://docs.strix.ai/integrations/mcp) for the full schema, tool filtering, and `stdio` servers.
-
-**Recommended models for best results:**
-
-- [Z.ai GLM-5.3 on Vercel AI Gateway](https://vercel.com/ai-gateway/models/glm-5.3) - `vercel_ai_gateway/zai/glm-5.3` (recommended)
-- [Z.ai GLM-5.3 on OpenRouter](https://openrouter.ai/z-ai/glm-5.3) - `openrouter/z-ai/glm-5.3` (recommended)
-- [DeepSeek V4.1 Flash on OpenRouter](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017) - `openrouter/deepseek/deepseek-v4.1-flash-1017`
-- [OpenAI GPT-6.1 Sol](https://openai.com/api/) - `openai/gpt-6.1-sol` (needs [Daybreak](https://openai.com/daybreak/) access)
-- [Anthropic Claude Opus 5.5](https://claude.com/platform/api) - `anthropic/claude-opus-5-5` (needs [CVP](https://support.claude.com/en/articles/14604842-cyber-verification-program) access)
-- [Google Gemini 4 Argon](https://cloud.google.com/vertex-ai) - `vertex_ai/gemini-4-argon` (needs [Fairwind](https://deepmind.google/fairwind-program/) access)
-- [DeepSeek V4 Pro](https://platform.deepseek.com) - `deepseek/deepseek-v4-pro`
-- [Moonshot Kimi K3.1 Pro](https://platform.kimi.ai) - `moonshot/kimi-k3.1-pro`
-
-See the [LLM Providers documentation](https://docs.strix.ai/llm-providers/overview) for all supported providers including Vertex AI, Bedrock, Azure, and local models.
-
-## Documentation
-
-Full documentation is available at **[docs.strix.ai](https://docs.strix.ai)** - including detailed guides for usage, CI/CD integrations, skills, and advanced configuration.
-
-## Contributing
-
-We welcome contributions of code, docs, and new skills - check out our [Contributing Guide](https://docs.strix.ai/contributing) to get started or open a [pull request](https://github.com/usestrix/strix/pulls)/[issue](https://github.com/usestrix/strix/issues).
-
-## Join Our Community
-
-Have questions? Found a bug? Want to contribute? **[Join our Discord!](https://discord.gg/strix-ai)**
-
-## Support the Project
-
-**Love Strix?** Give us a ⭐ on GitHub!
-
-## Acknowledgements
-
-Strix builds on the incredible work of open-source projects like [LiteLLM](https://github.com/BerriAI/litellm), [Caido](https://github.com/caido/caido), [Nuclei](https://github.com/projectdiscovery/nuclei), [Playwright](https://github.com/microsoft/playwright), and [Bubble Tea](https://github.com/charmbracelet/bubbletea). Huge thanks to their maintainers!
-
-
-> [!WARNING]
-> **Authorized use only.** Strix actively tests the targets you point it at, so only run it against systems you own or have **explicit, written permission** to test, and stay within the agreed scope. Unauthorized testing is illegal in most jurisdictions.
-> You alone are responsible for obtaining authorization and complying with the law. Strix is provided "as is" with no warranty or liability for misuse.
-
-</div>
+Apache License 2.0, same as upstream (see [LICENSE](LICENSE)). Unofficial fork, not affiliated with Strix (usestrix) or Anthropic. Test only systems you are authorised to test.

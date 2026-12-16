@@ -52,10 +52,15 @@ dependencies = [
   # the Intel macOS (macos-x86_64) release build's `uv sync --frozen`.
   "cryptography>=48.0.1,<49",
   "pyyaml>=6.0",
+  # strix-claude: MCP bridge served to Claude Code (already pulled in by openai-agents).
+  "mcp>=1.20",
+  "starlette>=0.40",
+  "uvicorn>=0.30",
 ]
 
 [project.scripts]
 strix = "strix.interface.main:main"
+strix-claude = "strix.claude_bridge.launcher:main"
 
 [dependency-groups]
 dev = [
@@ -257,6 +262,10 @@ ignore = [
 "strix/interface/cloud/payment_proxy.py" = ["N802"]
 # Lazy telemetry import to avoid importing PostHog before the viewer starts.
 "strix/interface/viewer/cli.py" = ["PLC0415"]
+# strix-claude: the launcher parses arguments before loading the scan engine, and the
+# bridge mirrors strix/core/runner.py's lazy imports of tool stores and MCP helpers.
+"strix/claude_bridge/launcher.py" = ["PLC0415"]
+"strix/claude_bridge/scan.py" = ["PLC0415"]
 # Lazy imports inside functions to avoid circular dependency with
 # strix.telemetry / strix.report.dedupe / cvss.
 "strix/tools/notes/tools.py" = ["PLC0415", "TC002"]

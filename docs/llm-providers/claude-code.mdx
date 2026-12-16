@@ -1,0 +1,71 @@
+---
+title: "Claude Code (Claude plan)"
+description: "Run Strix on your Claude Pro/Max plan through Claude Code, without an API key"
+---
+
+`strix-claude` runs a normal Strix scan with the official Claude Code CLI as the model. Claude Code is signed in with your own Claude account, so the scan uses your plan's usage instead of a metered `LLM_API_KEY`.
+
+## Setup
+
+1. Install [Claude Code](https://code.claude.com) and run `claude` once to sign in with your Claude account.
+2. Install Strix from this repository (it adds the `strix-claude` command) and make sure Docker is running.
+3. Start a scan:
+
+```bash
+strix-claude --target https://your-app.com
+```
+
+No `STRIX_LLM` or `LLM_API_KEY` is needed.
+
+## Usage
+
+`strix-claude` takes every `strix` option (`--target`, `--target-list`, `--instruction`, `--instruction-file`, `--scan-mode`, `--skills`, `--skills-dir`, `--workspace-file`, `--mcp-config`, `-n`, `--fail-on`, `--resume`, ...).
+
+```bash
+# Interactive: the Claude Code UI opens as the root agent; you can watch and chat
+strix-claude -t https://staging.example.com --instruction "Focus on IDOR"
+
+# Headless: progress and findings stream to the terminal, exit code 2 on findings
+strix-claude -n -t ./my-app --scan-mode quick
+
+# Continue an unfinished run (restores findings, notes, todos, coverage, threat model)
+strix-claude --resume <run-name>
+```
+
+Extra options:
+
+| Option | Default | Meaning |
+|--------|---------|---------|
+| `--claude-model` | Claude Code's default | Root agent model (`opus`, `sonnet`, or a full model name) |
+| `--subagent-model` | `inherit` | Model for Strix sub-agents |
+| `--dedupe-model` | `sonnet` | Model for Strix's duplicate-report judge (run with `claude -p`) |
+| `--append-system-prompt` | off | Append Strix's prompt to Claude Code's own instead of replacing it |
+| `--serve-only` | off | Start the sandbox and bridge, print the `claude` command, and wait |
+| `--claude-arg ARG` | none | Pass an extra argument to `claude` (repeatable) |
+| `--claude-bin` | `claude` | Path to the Claude Code CLI |
+
+Results land in `strix_runs/<run-name>/` exactly as with `strix`, and `strix view <run-name>` opens them.
+
+## How it works
+
+- The launcher prepares the run like `strix` does, then starts the Strix sandbox and a local MCP server (127.0.0.1, random port, per-run bearer token).
+- Claude Code starts with Strix's root system prompt (the same text Strix sends to an API model, including the sandbox instructions) and only three built-in tools: Agent, WebSearch and WebFetch. Every command and file edit goes through Strix's own tools in the sandbox (`mcp__strix__exec_command`, `apply_patch`, the proxy, reporting and agent-graph tools, and so on).
+- Strix sub-agents run as a Claude Code sub-agent type, `strix-agent`, carrying Strix's sub-agent prompt. `create_agent` registers the child in Strix's agent graph. The parent starts it with Claude Code's Agent tool. `wait_for_agents`, `send_message_to_agent`, `stop_agent`, completion reports and inherited context work as in Strix.
+- Claude Code `Stop`/`SubagentStop` hooks keep agents working until `finish_scan` / `agent_finish`, the same nudge Strix's loop gives. In headless runs the launcher also resumes Claude Code if it exits before `finish_scan`.
+- Strix's duplicate-report check, which normally calls the API model, is answered by a separate tool-less `claude -p` call.
+
+## Differences from API mode
+
+- **Usage limits.** A deep scan makes many model calls with large prompts. It counts against your plan's limits, and a Pro plan can run out mid-scan. Use `--scan-mode quick` or `standard` on Pro, and `strix-claude --resume` once your limit resets.
+- **Budgets.** `--max-budget` and token/cost tracking don't apply, because Claude Code bills your plan.
+- **Context management.** Claude Code compacts long conversations itself instead of Strix's compaction.
+- **Web search.** Without an `EXA_API_KEY` or `PERPLEXITY_API_KEY`, agents use Claude Code's WebSearch/WebFetch in place of Strix's `web_search`.
+- **Action approvals.** Use Claude Code's permission settings. `STRIX_ACTION_APPROVALS` still works if you set it.
+
+<Note>
+Claude's cyber safeguards apply here just as they do to the API. Individuals on Pro/Max can apply for the [Cyber Verification Program](https://support.claude.com/en/articles/14604842-cyber-verification-program)'s Defense Access tier. Red Team Access, which covers full offensive penetration testing, is for organizations on Enterprise and API plans. Some legitimate requests may still be refused.
+</Note>
+
+## Credentials
+
+Strix never reads, stores or forwards your Claude credentials. You sign in to the unmodified Claude Code CLI yourself, and only Claude Code talks to Anthropic. Strix only provides tools to it over MCP.
